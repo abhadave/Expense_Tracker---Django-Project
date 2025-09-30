@@ -1,0 +1,180 @@
+{% load static %}
+
+<head>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Plotly Library -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+{% block content %}
+
+<body class="bg-light">
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var longTermCheckbox = document.getElementById('id_long_term');
+            var interestRateField = document.getElementById('interest_rate');
+            var endDateField = document.getElementById('end_date');
+
+            // Hide both fields initially
+            interestRateField.style.display = 'none';
+            endDateField.style.display = 'none';
+
+            longTermCheckbox.addEventListener('change', function () {
+                if (this.checked) {
+                    interestRateField.style.display = 'block';
+                    endDateField.style.display = 'block';
+                } else {
+                    interestRateField.style.display = 'none';
+                    endDateField.style.display = 'none';
+                }
+            });
+        });
+    </script>
+
+    <div class="container-fluid py-4">
+        <!-- Logo Section -->
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <div class="main">
+                    <img src="{% static 'images/logo.png' %}" alt="Logo" class="img-fluid" style="max-height: 80px;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Section -->
+        <div class="row g-4">
+            <!-- Graph Section -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="h5 mb-0">Monthly Expenses Bar Chart</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="plotly-chart" id="plotly-chart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expense List Section -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-success text-white">
+                        <h2 class="h5 mb-0">Expense List</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="expenses">
+                            {% for year_month, expenses in expense_data.items %}
+                            <div class="mb-4">
+                                <h5 class="text-muted border-bottom pb-2">Month: {{ year_month }}</h5>
+                                {% for expense in expenses %}
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-8">
+                                                <h6 class="card-title mb-1">{{ expense.name }}</h6>
+                                                {% if expense.long_term %}
+                                                <small class="text-muted">
+                                                    <i class="bi bi-calendar-range"></i>
+                                                    Date From: {{ expense.date }} | To: {{ expense.end_date }}
+                                                </small>
+                                                {% else %}
+                                                <small class="text-muted">
+                                                    <i class="bi bi-calendar"></i>
+                                                    Date: {{ expense.date }}
+                                                </small>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-4 text-end">
+                                                <span class="h5 text-primary">₹{{ expense.amount|floatformat:2 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h2 class="h5 mb-0">Add Long Term Expense or Daily Expense</h2>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" class="row g-3">
+                            {% csrf_token %}
+
+                            <!-- Long Term Checkbox -->
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    {{ form.long_term }}
+                                    <label class="form-check-label" for="{{ form.long_term.id_for_label }}">
+                                        {{ form.long_term.label }}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Name and Amount -->
+                            <div class="col-md-6">
+                                <label for="{{ form.name.id_for_label }}"
+                                    class="form-label">{{ form.name.label }}</label>
+                                {{ form.name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.amount.id_for_label }}"
+                                    class="form-label">{{ form.amount.label }}</label>
+                                {{ form.amount }}
+                            </div>
+
+                            <!-- Date -->
+                            <div class="col-md-6">
+                                <label for="{{ form.date.id_for_label }}"
+                                    class="form-label">{{ form.date.label }}</label>
+                                {{ form.date }}
+                            </div>
+
+                            <!-- Long Term Fields (initially hidden) -->
+                            <div class="col-md-6" id="end_date">
+                                <label for="{{ form.end_date.id_for_label }}"
+                                    class="form-label">{{ form.end_date.label }}</label>
+                                {{ form.end_date }}
+                            </div>
+
+                            <div class="col-md-6" id="interest_rate">
+                                <label for="{{ form.interest_rate.id_for_label }}"
+                                    class="form-label">{{ form.interest_rate.label }}</label>
+                                {{ form.interest_rate }}
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="bi bi-plus-circle"></i> Add Expense
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the Plotly chart
+        var graphData = JSON.parse('{{ graph_data|escapejs }}');
+        Plotly.newPlot('plotly-chart', graphData.data, graphData.layout);
+    </script>
+</body>
+{% endblock %}
